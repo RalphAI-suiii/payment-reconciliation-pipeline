@@ -113,10 +113,9 @@ def _normalize_and_validate(
         for column in integer_fields:
             if row.get(column):
                 try:
-                    amount = int(row[column])
-                    if amount < 0:
+                    if not re.fullmatch(r"[0-9]+", row[column]):
                         raise ValueError
-                    row[column] = amount
+                    row[column] = int(row[column])
                 except ValueError:
                     reasons.append(f"invalid_{column}")
 
