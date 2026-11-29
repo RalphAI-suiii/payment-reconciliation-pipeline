@@ -86,6 +86,8 @@ def _read_rows(path: Path, required_columns: list[str]) -> list[tuple[int, dict[
             return [(reader.line_num, row) for row in reader]
         except csv.Error as error:
             raise ValueError(f"{path.name} could not be parsed as CSV ({error})") from error
+        except UnicodeDecodeError as error:
+            raise ValueError(f"{path.name} could not be decoded as UTF-8 ({error})") from error
 
 
 def _normalize_and_validate(
