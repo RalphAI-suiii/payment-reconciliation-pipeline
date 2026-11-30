@@ -7,11 +7,21 @@ from .generator import generate_inputs
 from .pipeline import reconcile_batch
 
 
+def _parse_batch_date(value: str) -> date:
+    try:
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() == value:
+            return parsed
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError("expected a valid calendar date in YYYY-MM-DD format")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run a synthetic payment reconciliation batch.")
     parser.add_argument(
         "--batch-date",
-        type=date.fromisoformat,
+        type=_parse_batch_date,
         default=date.today(),
         help="Batch date in YYYY-MM-DD format (default: computer's local date).",
     )
