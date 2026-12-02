@@ -76,6 +76,8 @@ def _read_rows(path: Path, required_columns: list[str]) -> list[tuple[int, dict[
         reader = csv.DictReader(stream, strict=True)
         try:
             headers = reader.fieldnames or []
+            if any(not name.strip() for name in headers):
+                raise ValueError(f"{path.name} has a blank column name")
             duplicates = sorted(name for name, count in Counter(headers).items() if count > 1)
             if duplicates:
                 names = ", ".join(repr(name) for name in duplicates)
@@ -349,4 +351,3 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     return report
-
