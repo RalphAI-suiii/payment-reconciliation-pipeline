@@ -351,3 +351,4 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     return report
+
