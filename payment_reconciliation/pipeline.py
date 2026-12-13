@@ -105,6 +105,8 @@ def _normalize_and_validate(
     for line_number, raw_row in rows:
         row = {key: (value.strip() if value is not None else "") for key, value in raw_row.items() if key}
         reasons: list[str] = []
+        if None in raw_row.values():
+            reasons.append("fewer_values_than_headers")
         if raw_row.get(None):
             reasons.append("extra_values_without_headers")
 
