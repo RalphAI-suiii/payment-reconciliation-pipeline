@@ -72,7 +72,7 @@ QUARANTINE_COLUMNS = ["source", "source_row", "payment_id", "reason"]
 def _read_rows(path: Path, required_columns: list[str]) -> list[tuple[int, dict[str, Any]]]:
     if not path.is_file():
         raise FileNotFoundError(f"Required input file is missing: {path}")
-    with path.open(newline="", encoding="utf-8") as stream:
+    with path.open(newline="", encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream, strict=True)
         try:
             headers = reader.fieldnames or []
