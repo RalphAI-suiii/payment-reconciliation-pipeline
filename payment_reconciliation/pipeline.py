@@ -249,7 +249,10 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
                 reasons.append("settlement_currency_mismatch")
             elif settlement["gross_minor"] != payment["amount_minor"]:
                 reasons.append("settlement_gross_mismatch")
-            if date.fromisoformat(settlement["settlement_date"]) > batch_date:
+            settlement_date = date.fromisoformat(settlement["settlement_date"])
+            if len(payment_rows) == 1 and settlement_date < date.fromisoformat(payment["event_date"]):
+                reasons.append("settlement_before_payment_date")
+            if settlement_date > batch_date:
                 reasons.append("settlement_after_batch_date")
             if settlement["gross_minor"] - settlement["fee_minor"] != settlement["net_minor"]:
                 reasons.append("fee_arithmetic_mismatch")
