@@ -115,7 +115,7 @@ The command prints a short summary. Open the CSV files and `report.json` in the 
 
 - Every row is synthetic; generated exception rates do not describe real fintech operations.
 - The demo models successful payment captures only and matches on an exact shared `payment_id`.
-- No FX conversion, provider API, warehouse, dashboard, or cross-day lookback for late arrivals is implemented. A settlement dated after the current batch date is flagged for review. When a payment ID has exactly one accepted payment and one accepted settlement, a settlement dated before the payment's event date is flagged with `settlement_before_payment_date`. A same-day settlement passes this date rule.
+- No FX conversion, provider API, warehouse, dashboard, or cross-day lookback for late arrivals is implemented. A settlement dated after the current batch date is flagged for review. When a payment ID has exactly one accepted ledger entry, a posting date after the batch date is flagged with `ledger_after_batch_date`. A ledger entry posted on the batch date passes this date rule. When a payment ID has exactly one accepted payment and one accepted settlement, a settlement dated before the payment's event date is flagged with `settlement_before_payment_date`. A same-day settlement passes this date rule.
 - Fee validation checks the arithmetic relationship between gross, fee, and net. There is no provider-specific fee schedule to compare against.
 - The exception CSV is a review queue, not a user interface or an automated approval process.
 - The scheduled workflow has no alerting or production SLA. Automated tests are a later milestone; the first version demonstrates the runnable data flow and row-level checks.
