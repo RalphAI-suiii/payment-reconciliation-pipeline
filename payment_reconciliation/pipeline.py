@@ -228,6 +228,8 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
 
         if len(payment_rows) > 1:
             reasons.append("multiple_payment_records")
+        elif date.fromisoformat(payment["event_date"]) > batch_date:
+            reasons.append("payment_after_batch_date")
         if not ledger_rows:
             reasons.append("missing_ledger_entry")
         elif len(ledger_rows) > 1:
