@@ -240,7 +240,10 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
                 reasons.append("ledger_currency_mismatch")
             elif ledger["amount_minor"] != payment["amount_minor"]:
                 reasons.append("ledger_amount_mismatch")
-            if date.fromisoformat(ledger["posting_date"]) > batch_date:
+            posting_date = date.fromisoformat(ledger["posting_date"])
+            if len(payment_rows) == 1 and posting_date < date.fromisoformat(payment["event_date"]):
+                reasons.append("ledger_before_payment_date")
+            if posting_date > batch_date:
                 reasons.append("ledger_after_batch_date")
 
         if not settlement_rows:
