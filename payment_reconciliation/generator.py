@@ -13,6 +13,9 @@ def _write_csv(path: Path, columns: list[str], rows: list[dict[str, str]]) -> No
 
 def generate_inputs(raw_dir: Path, batch_date: date) -> None:
     """Write deterministic source rows, including common reconciliation problems."""
+    if batch_date == date.max:
+        raise ValueError("The synthetic batch date must be on or before 9999-12-30.")
+
     payment_columns = ["payment_id", "event_date", "amount_minor", "currency"]
     ledger_columns = ["ledger_entry_id", "payment_id", "posting_date", "amount_minor", "currency"]
     settlement_columns = [
