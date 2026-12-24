@@ -80,7 +80,7 @@ Requires Python 3.12 or newer. The pipeline uses only the Python standard librar
 python -m payment_reconciliation --batch-date 2026-11-23
 ```
 
-Pass a valid calendar date in `YYYY-MM-DD` format. The command rejects compact dates such as `20261123` and ISO week dates before writing any batch files.
+Pass a valid calendar date in `YYYY-MM-DD` format. The command rejects compact dates such as `20261123` and ISO week dates before writing any batch files. The latest supported demo date is `9999-12-30` because the generator needs the following day for its late-settlement example. The command rejects `9999-12-31` before writing any batch files.
 
 Omit `--batch-date` to use the computer's local date:
 
