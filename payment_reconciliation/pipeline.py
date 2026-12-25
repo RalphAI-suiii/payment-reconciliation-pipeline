@@ -221,12 +221,12 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
 
     for payment_id in sorted(payments):
         payment_rows = payments[payment_id]
-        payment = payment_rows[0]
+        payment = payment_rows[0] if len(payment_rows) == 1 else None
         reasons: list[str] = []
         ledger_rows = ledgers.get(payment_id, [])
         settlement_rows = settlements.get(payment_id, [])
 
-        if len(payment_rows) > 1:
+        if payment is None:
             reasons.append("multiple_payment_records")
         elif date.fromisoformat(payment["event_date"]) > batch_date:
             reasons.append("payment_after_batch_date")
@@ -236,13 +236,14 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
             reasons.append("multiple_ledger_entries")
         else:
             ledger = ledger_rows[0]
-            if ledger["currency"] != payment["currency"]:
-                reasons.append("ledger_currency_mismatch")
-            elif ledger["amount_minor"] != payment["amount_minor"]:
-                reasons.append("ledger_amount_mismatch")
             posting_date = date.fromisoformat(ledger["posting_date"])
-            if len(payment_rows) == 1 and posting_date < date.fromisoformat(payment["event_date"]):
-                reasons.append("ledger_before_payment_date")
+            if payment is not None:
+                if ledger["currency"] != payment["currency"]:
+                    reasons.append("ledger_currency_mismatch")
+                elif ledger["amount_minor"] != payment["amount_minor"]:
+                    reasons.append("ledger_amount_mismatch")
+                if posting_date < date.fromisoformat(payment["event_date"]):
+                    reasons.append("ledger_before_payment_date")
             if posting_date > batch_date:
                 reasons.append("ledger_after_batch_date")
 
@@ -252,13 +253,14 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
             reasons.append("multiple_settlements")
         else:
             settlement = settlement_rows[0]
-            if settlement["currency"] != payment["currency"]:
-                reasons.append("settlement_currency_mismatch")
-            elif settlement["gross_minor"] != payment["amount_minor"]:
-                reasons.append("settlement_gross_mismatch")
             settlement_date = date.fromisoformat(settlement["settlement_date"])
-            if len(payment_rows) == 1 and settlement_date < date.fromisoformat(payment["event_date"]):
-                reasons.append("settlement_before_payment_date")
+            if payment is not None:
+                if settlement["currency"] != payment["currency"]:
+                    reasons.append("settlement_currency_mismatch")
+                elif settlement["gross_minor"] != payment["amount_minor"]:
+                    reasons.append("settlement_gross_mismatch")
+                if settlement_date < date.fromisoformat(payment["event_date"]):
+                    reasons.append("settlement_before_payment_date")
             if settlement_date > batch_date:
                 reasons.append("settlement_after_batch_date")
             if settlement["gross_minor"] - settlement["fee_minor"] != settlement["net_minor"]:
@@ -272,13 +274,14 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
                     "payment_id": payment_id,
                     "exception_grain": "payment",
                     "exception_reasons": ";".join(reasons),
-                    "payment_amount_minor": payment["amount_minor"],
-                    "payment_currency": payment["currency"],
+                    "payment_amount_minor": payment["amount_minor"] if payment is not None else "",
+                    "payment_currency": payment["currency"] if payment is not None else "",
                     "ledger_entry_id": ledger.get("ledger_entry_id", ""),
                     "settlement_id": settlement.get("settlement_id", ""),
                 }
             )
         else:
+            assert payment is not None
             ledger = ledger_rows[0]
             settlement = settlement_rows[0]
             matched.append(
@@ -329,7 +332,8 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
     for row in matched:
         matched_totals[row["currency"]] += row["payment_amount_minor"]
     for row in payment_exceptions:
-        unmatched_totals[row["payment_currency"]] += row["payment_amount_minor"]
+        if row["payment_currency"]:
+            unmatched_totals[row["payment_currency"]] += row["payment_amount_minor"]
     for row in exceptions:
         exception_reason_counts.update(row["exception_reasons"].split(";"))
     for row in quarantined:
