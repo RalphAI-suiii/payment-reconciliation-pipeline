@@ -47,7 +47,7 @@ flowchart TD
 
 The synthetic inputs include clean matches, a missing ledger entry, a missing settlement, settlement gross and currency mismatches, inconsistent fee arithmetic, a late settlement, an exact redelivery, a malformed payment row, and one orphan record from each of the ledger and settlement sources.
 
-Matching is deterministic. Missing, ambiguous, late-dated, and mismatched records receive named exception reasons for review. The pipeline does not guess a match.
+Matching is deterministic. Missing, ambiguous, late-dated, and mismatched records receive named exception reasons for review. The pipeline does not guess a match. When multiple payment records remain for the same ID after deduplication, the pipeline records `multiple_payment_records` and skips comparisons that require a single payment. Checks on the ledger and settlement records themselves still run.
 
 ## Data contracts
 
@@ -66,9 +66,9 @@ An orphan is a validated, deduplicated ledger or settlement row whose `payment_i
 Each run writes under `data/output/<batch-date>/`:
 
 - `matched.csv` — payments that passed every matching rule.
-- `exceptions.csv` — `exception_grain=payment` gives one row per payment ID with reconciliation reasons and its payment amount and currency. `exception_grain=source_record` gives one row per orphan with reason `orphan_source_record`, `source`, `source_record_id`, `source_row`, and `source_currency`. Ledger orphans fill `source_amount_minor`. Settlement orphans fill `source_gross_minor`, `source_fee_minor`, and `source_net_minor`. Fields that do not apply are blank.
+- `exceptions.csv` — `exception_grain=payment` gives one row per payment ID with reconciliation reasons and its payment amount and currency. These two fields are blank when multiple payment records remain for the ID. `exception_grain=source_record` gives one row per orphan with reason `orphan_source_record`, `source`, `source_record_id`, `source_row`, and `source_currency`. Ledger orphans fill `source_amount_minor`. Settlement orphans fill `source_gross_minor`, `source_fee_minor`, and `source_net_minor`. Fields that do not apply are blank.
 - `quarantine.csv` — invalid source rows and their validation reasons.
-- `report.json` — source counts, duplicates removed, match counts, exception and quarantine counts by reason, and matched and unmatched payment totals by currency. `exception_count` includes both `payment_exception_count` and `orphan_source_exception_count`. `orphan_source_totals_by_source_and_currency` groups ledger `amount_minor` and settlement `gross_minor`, `fee_minor`, and `net_minor` by source and currency. Unmatched payment totals use only payment-grain exceptions.
+- `report.json` — source counts, duplicates removed, match counts, exception and quarantine counts by reason, and matched and unmatched payment totals by currency. `exception_count` includes both `payment_exception_count` and `orphan_source_exception_count`. `orphan_source_totals_by_source_and_currency` groups ledger `amount_minor` and settlement `gross_minor`, `fee_minor`, and `net_minor` by source and currency. Unmatched payment totals include payment-grain exceptions with a single accepted payment. Ambiguous payment IDs still count toward `payment_exception_count`.
 
 Generated inputs are kept under `data/raw/<batch-date>/`. Both data directories are ignored by Git. Running the same batch date regenerates the same synthetic rows and replaces that date's local files; it does not append duplicate output.
 
