@@ -29,14 +29,20 @@ def main(argv: list[str] | None = None) -> int:
         "--data-dir",
         type=Path,
         default=Path("data"),
-        help="Root folder for generated inputs and outputs (default: ./data).",
+        help="Root folder for batch inputs and outputs (default: ./data).",
+    )
+    parser.add_argument(
+        "--reconcile-only",
+        action="store_true",
+        help="Read existing synthetic CSVs without regenerating them.",
     )
     args = parser.parse_args(argv)
 
     raw_dir = args.data_dir / "raw" / args.batch_date.isoformat()
     output_dir = args.data_dir / "output" / args.batch_date.isoformat()
     try:
-        generate_inputs(raw_dir, args.batch_date)
+        if not args.reconcile_only:
+            generate_inputs(raw_dir, args.batch_date)
         report = reconcile_batch(raw_dir, output_dir, args.batch_date)
     except (OSError, ValueError) as error:
         print(f"Batch failed: {error}", file=sys.stderr)
