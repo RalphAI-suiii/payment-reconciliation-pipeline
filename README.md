@@ -80,7 +80,7 @@ Requires Python 3.12 or newer. The pipeline uses only the Python standard librar
 python -m payment_reconciliation --batch-date 2026-11-23
 ```
 
-Pass a valid calendar date in `YYYY-MM-DD` format. The command rejects compact dates such as `20261123` and ISO week dates before writing any batch files. The latest supported demo date is `9999-12-30` because the generator needs the following day for its late-settlement example. The command rejects `9999-12-31` before writing any batch files.
+Pass a valid calendar date in `YYYY-MM-DD` format. The command rejects compact dates such as `20261123` and ISO week dates before writing any batch files. The latest supported demo date is `9999-12-30` because the generator needs the following day for its late-settlement example. The synthetic generator rejects `9999-12-31` before writing any batch files.
 
 Omit `--batch-date` to use the computer's local date:
 
@@ -89,6 +89,14 @@ python -m payment_reconciliation
 ```
 
 The command prints a short summary. Open the CSV files and `report.json` in the matching `data/output/<batch-date>/` folder to inspect the results.
+
+To reconcile existing synthetic CSVs, place all three files under `data/raw/<batch-date>/` (or generate them with a normal run) and use:
+
+```bash
+python -m payment_reconciliation --batch-date 2026-11-23 --reconcile-only
+```
+
+This mode leaves the input CSVs untouched and writes the same outputs to `data/output/<batch-date>/`. If a required file is missing or unreadable, the batch fails before writing reconciliation outputs. Use `--data-dir` to point both paths at a different root.
 
 ## Nightly automation
 
