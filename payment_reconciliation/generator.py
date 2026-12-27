@@ -16,6 +16,7 @@ def generate_inputs(raw_dir: Path, batch_date: date) -> None:
     if batch_date == date.max:
         raise ValueError("The synthetic batch date must be on or before 9999-12-30.")
 
+    batch_id_date = batch_date.isoformat().replace("-", "")
     payment_columns = ["payment_id", "event_date", "amount_minor", "currency"]
     ledger_columns = ["ledger_entry_id", "payment_id", "posting_date", "amount_minor", "currency"]
     settlement_columns = [
@@ -33,7 +34,7 @@ def generate_inputs(raw_dir: Path, batch_date: date) -> None:
     settlements: list[dict[str, str]] = []
 
     for number in range(1, 13):
-        payment_id = f"PAY-{batch_date:%Y%m%d}-{number:04d}"
+        payment_id = f"PAY-{batch_id_date}-{number:04d}"
         amount_minor = 1_000 + number * 137
         currency = "EUR" if number >= 9 else "USD"
         payments.append(
@@ -92,7 +93,7 @@ def generate_inputs(raw_dir: Path, batch_date: date) -> None:
     ledger.append(
         {
             "ledger_entry_id": "LED-ORPHAN-0001",
-            "payment_id": f"PAY-{batch_date:%Y%m%d}-ORPHAN-LEDGER",
+            "payment_id": f"PAY-{batch_id_date}-ORPHAN-LEDGER",
             "posting_date": batch_date.isoformat(),
             "amount_minor": "2450",
             "currency": "USD",
@@ -101,7 +102,7 @@ def generate_inputs(raw_dir: Path, batch_date: date) -> None:
     settlements.append(
         {
             "settlement_id": "SET-ORPHAN-0001",
-            "payment_id": f"PAY-{batch_date:%Y%m%d}-ORPHAN-SETTLEMENT",
+            "payment_id": f"PAY-{batch_id_date}-ORPHAN-SETTLEMENT",
             "settlement_date": batch_date.isoformat(),
             "gross_minor": "3100",
             "fee_minor": "85",
