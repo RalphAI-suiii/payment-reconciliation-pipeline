@@ -114,3 +114,4 @@ def generate_inputs(raw_dir: Path, batch_date: date) -> None:
     _write_csv(raw_dir / "payments.csv", payment_columns, payments)
     _write_csv(raw_dir / "ledger.csv", ledger_columns, ledger)
     _write_csv(raw_dir / "settlements.csv", settlement_columns, settlements)
+
