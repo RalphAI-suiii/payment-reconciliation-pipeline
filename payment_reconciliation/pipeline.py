@@ -65,6 +65,9 @@ EXCEPTION_COLUMNS = [
     "source_gross_minor",
     "source_fee_minor",
     "source_net_minor",
+    "event_date",
+    "posting_date",
+    "settlement_date",
 ]
 QUARANTINE_COLUMNS = ["source", "source_row", "payment_id", "reason"]
 
@@ -278,6 +281,9 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
                     "payment_currency": payment["currency"] if payment is not None else "",
                     "ledger_entry_id": ledger.get("ledger_entry_id", ""),
                     "settlement_id": settlement.get("settlement_id", ""),
+                    "event_date": payment["event_date"] if payment is not None else "",
+                    "posting_date": ledger.get("posting_date", ""),
+                    "settlement_date": settlement.get("settlement_date", ""),
                 }
             )
         else:
@@ -319,6 +325,8 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
                 "source_row": row["_source_row"],
                 "source_currency": currency,
             }
+            for field in CONTRACTS[source]["date_fields"]:
+                exception[field] = row[field]
             for field in CONTRACTS[source]["integer_fields"]:
                 exception[f"source_{field}"] = row[field]
                 orphan_totals[source][currency][field] += row[field]
