@@ -74,6 +74,9 @@ EXCEPTION_COLUMNS = [
     "settlement_fee_minor",
     "settlement_net_minor",
     "settlement_currency",
+    "payment_record_count",
+    "ledger_entry_count",
+    "settlement_record_count",
 ]
 QUARANTINE_COLUMNS = ["source", "source_row", "payment_id", "reason"]
 
@@ -296,6 +299,9 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
                     "settlement_fee_minor": settlement.get("fee_minor", ""),
                     "settlement_net_minor": settlement.get("net_minor", ""),
                     "settlement_currency": settlement.get("currency", ""),
+                    "payment_record_count": len(payment_rows),
+                    "ledger_entry_count": len(ledger_rows),
+                    "settlement_record_count": len(settlement_rows),
                 }
             )
         else:
