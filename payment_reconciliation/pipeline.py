@@ -10,18 +10,21 @@ from typing import Any
 CONTRACTS = {
     "payments": {
         "file": "payments.csv",
+        "record_id_field": "payment_id",
         "columns": ["payment_id", "event_date", "amount_minor", "currency"],
         "integer_fields": ["amount_minor"],
         "date_fields": ["event_date"],
     },
     "ledger": {
         "file": "ledger.csv",
+        "record_id_field": "ledger_entry_id",
         "columns": ["ledger_entry_id", "payment_id", "posting_date", "amount_minor", "currency"],
         "integer_fields": ["amount_minor"],
         "date_fields": ["posting_date"],
     },
     "settlements": {
         "file": "settlements.csv",
+        "record_id_field": "settlement_id",
         "columns": [
             "settlement_id",
             "payment_id",
@@ -78,7 +81,7 @@ EXCEPTION_COLUMNS = [
     "ledger_entry_count",
     "settlement_record_count",
 ]
-QUARANTINE_COLUMNS = ["source", "source_row", "payment_id", "reason"]
+QUARANTINE_COLUMNS = ["source", "source_row", "payment_id", "reason", "source_record_id"]
 
 
 def _read_rows(path: Path, required_columns: list[str]) -> list[tuple[int, dict[str, Any]]]:
@@ -110,6 +113,7 @@ def _normalize_and_validate(
     columns: list[str],
     integer_fields: list[str],
     date_fields: list[str],
+    record_id_field: str,
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     valid: list[dict[str, Any]] = []
     quarantined: list[dict[str, str]] = []
@@ -156,6 +160,7 @@ def _normalize_and_validate(
                     "source_row": str(line_number),
                     "payment_id": row.get("payment_id", ""),
                     "reason": ";".join(sorted(set(reasons))),
+                    "source_record_id": row.get(record_id_field, ""),
                 }
             )
         else:
@@ -190,6 +195,7 @@ def _load_source(raw_dir: Path, source: str) -> tuple[list[dict[str, Any]], list
         contract["columns"],
         contract["integer_fields"],
         contract["date_fields"],
+        contract["record_id_field"],
     )
     unique, duplicates = _remove_exact_duplicates(valid, contract["columns"])
     metrics = {
@@ -329,7 +335,8 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
         "ledger": defaultdict(Counter),
         "settlements": defaultdict(Counter),
     }
-    for source, record_id_field in (("ledger", "ledger_entry_id"), ("settlements", "settlement_id")):
+    for source in ("ledger", "settlements"):
+        record_id_field = CONTRACTS[source]["record_id_field"]
         for row in loaded[source]:
             if row["payment_id"] in payments:
                 continue
