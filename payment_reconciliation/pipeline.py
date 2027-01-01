@@ -80,6 +80,9 @@ EXCEPTION_COLUMNS = [
     "payment_record_count",
     "ledger_entry_count",
     "settlement_record_count",
+    "payment_source_row",
+    "ledger_source_row",
+    "settlement_source_row",
 ]
 QUARANTINE_COLUMNS = ["source", "source_row", "payment_id", "reason", "source_record_id"]
 
@@ -308,6 +311,9 @@ def reconcile_batch(raw_dir: Path, output_dir: Path, batch_date: date) -> dict[s
                     "payment_record_count": len(payment_rows),
                     "ledger_entry_count": len(ledger_rows),
                     "settlement_record_count": len(settlement_rows),
+                    "payment_source_row": payment["_source_row"] if payment is not None else "",
+                    "ledger_source_row": ledger.get("_source_row", ""),
+                    "settlement_source_row": settlement.get("_source_row", ""),
                 }
             )
         else:
